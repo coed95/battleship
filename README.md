@@ -63,3 +63,7 @@ Then open the local address shown in the terminal.
 - CSS
 - JavaScript
 - Jest
+
+# Battleship
+
+[![CI](https://github.com/coed95/battleship/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/coed95/battleship/actions/workflows/ci.yml)
