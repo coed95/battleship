@@ -27,6 +27,10 @@ class GameController {
         if (this.gameOver) {
             throw new Error("Game is already over");
         }
+
+        if (this.phase === "placement") {
+            throw new Error("Can't attack during placement phase");
+        }
         
         let targetBoard;
 

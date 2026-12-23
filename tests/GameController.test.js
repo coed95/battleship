@@ -2,6 +2,13 @@ import Gameboard from "../src/Gameboard.js";
 import GameController from "../src/GameController.js";
 import Ship from "../src/Ship.js";
 
+function createPlayingGame() {
+    const game = new GameController();
+    game.phase = "playing";
+
+    return game;
+}
+
 describe("GameController", () => {
     test("a new game creates a human and a computer player", () => {
         const game = new GameController();
@@ -35,7 +42,7 @@ describe("GameController", () => {
     });
 
     test("attack() sends the human attack to the computer gameboard", () => {
-        const game = new GameController();
+        const game = createPlayingGame();
 
         game.attack([2, 3]);
 
@@ -46,7 +53,7 @@ describe("GameController", () => {
     });
 
     test("attack() sends the computer attack to the human gameboard", () => {
-        const game = new GameController();
+        const game = createPlayingGame();
         game.currentTurn = "computer";
 
         game.attack([4, 5]);
@@ -58,7 +65,7 @@ describe("GameController", () => {
     });
 
     test("attack() does not switch human turn when the attack is invalid", () => {
-        const game = new GameController();
+        const game = createPlayingGame();
 
         game.attack([2, 3]);
         game.currentTurn = "human";
@@ -71,7 +78,7 @@ describe("GameController", () => {
     });
 
     test("attack() does not switch computer turn when the attack is invalid", () => {
-        const game = new GameController();
+        const game = createPlayingGame();
         game.currentTurn = "computer";
 
         game.attack([2, 3]);
@@ -85,8 +92,16 @@ describe("GameController", () => {
         expect(game.currentTurn).toBe("computer");
     });
 
-    test("human wins when the computer fleet is sunk", () => {
+    test("attack() throws during placement phase", () => {
         const game = new GameController();
+
+        expect(() => {
+            game.attack([2, 3]);
+        }).toThrow("Can't attack during placement phase");
+    });
+
+    test("human wins when the computer fleet is sunk", () => {
+        const game = createPlayingGame();
         const ship = new Ship(1);
 
         game.computerPlayer.gameboard.placeShip(ship, [0, 0], "horizontal");
@@ -99,7 +114,7 @@ describe("GameController", () => {
     });
 
     test("computer wins when the human fleet is sunk", () => {
-        const game = new GameController();
+        const game = createPlayingGame();
         const ship = new Ship(1);
 
         game.humanPlayer.gameboard.placeShip(ship, [0, 0], "horizontal");
@@ -112,7 +127,7 @@ describe("GameController", () => {
     });
 
     test("attack() throws if the game is already over", () => {
-        const game = new GameController();
+        const game = createPlayingGame();
         const ship = new Ship(1);
 
         game.computerPlayer.gameboard.placeShip(
@@ -252,8 +267,7 @@ describe("GameController", () => {
     });
 
     test("placeHumanShip() throws outside placement phase", () => {
-        const game = new GameController();
-        game.phase = "playing";
+        const game = createPlayingGame();
 
         expect(() => {
             game.placeHumanShip([0, 0], "horizontal");
@@ -274,7 +288,7 @@ describe("GameController", () => {
     });
 
     test("computerTurn() uses a queued target before choosing a random coordinate", () => {
-        const game = new GameController();
+        const game = createPlayingGame();
         game.currentTurn = "computer";
 
         game.computerTargets = [[3, 4]];
@@ -285,7 +299,7 @@ describe("GameController", () => {
     });
 
     test("computerTurn() adds adjacent targets after a hit", () => {
-        const game = new GameController();
+        const game = createPlayingGame();
         game.currentTurn = "computer";
 
         const ship = new Ship(2);
@@ -302,7 +316,7 @@ describe("GameController", () => {
     });
 
     test("computerTurn() does not add targets outside the board", () => {
-        const game = new GameController();
+        const game = createPlayingGame();
         game.currentTurn = "computer";
 
         const ship = new Ship(2);
@@ -324,7 +338,7 @@ describe("GameController", () => {
     });
 
     test("computerTurn() clears queued targets when a ship is sunk", () => {
-        const game = new GameController();
+        const game = createPlayingGame();
         game.currentTurn = "computer";
 
         const ship = new Ship(1);
@@ -346,7 +360,7 @@ describe("GameController", () => {
     });
 
     test("computerTurn() skips queued targets that were already attacked", () => {
-        const game = new GameController();
+        const game = createPlayingGame();
         game.currentTurn = "computer";
 
         const ship = new Ship(2);
